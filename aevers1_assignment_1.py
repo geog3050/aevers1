@@ -130,18 +130,19 @@ def import_data(filename):
     #    return the MAIN list.
     ######################
 
-    with  open(filename, "r") as file:
-        temp = file.read()
-
     participants = []
-
-    # Split into rows, split rows into items.
-    for x in (temp.split("\n")):
-        participants.append(x.split(",")) 
     
+    with open(filename, "r") as file:
+        line = file.readline()
+
+        while line != "":
+            participant = line.strip().split(",")
+            participant[2] = float(participant[2])
+            participant[3] = float(participant[3])
+            participants += [participant]
+            line = file.readline()
+
     return participants
-
-
 
 
 def attack_multiplier(attacker_type, defender_type):
@@ -195,16 +196,16 @@ def attack_multiplier(attacker_type, defender_type):
     # Only one return satement should be reached:
     if (attacker_type == "water") and (defender_type == "fire"):
         return 2.5
-    if (attacker_type == "electric") and (defender_type == "water"):
+    elif (attacker_type == "electric") and (defender_type == "water"):
         return 1.3
-    if (attacker_type == "ground") and (defender_type == "electric"):
+    elif (attacker_type == "ground") and (defender_type == "electric"):
         return 2.0
-    if (attacker_type == "fire") and (defender_type == "grass"):
+    elif (attacker_type == "fire") and (defender_type == "grass"):
         return 3.0
-    if (attacker_type == "grass") and (defender_type == "water"):
+    elif (attacker_type == "grass") and (defender_type == "water"):
         return 1.5
-
-    return 1.0
+    else:
+        return 1.0
 
 
 def fight(participant1, participant2, first2attack):
@@ -385,14 +386,12 @@ def tournament(participants):
 
     if type(participants[0]) != list:
         raise TypeError("Expected nested list.")
-    
+
+
     wins = [0] * len(participants)
-    i = 0
-    
-    while i < (len(participants) - 1):
-        j = i + 1
-        while j < (len(participants)):
-            
+
+    for i in range(0, len(participants)):
+        for j in range(i + 1, len(participants)):
             results = fight(participants[i], participants[j], 1)
             if results[0] == 1:
                 wins[i] += 1
@@ -404,9 +403,5 @@ def tournament(participants):
                 wins[i] += 1
             else:
                 wins[j] += 1
-                
-            j += 1
-
-        i += 1
-        
+    
     return wins
